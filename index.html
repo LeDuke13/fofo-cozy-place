@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,viewport-fit=cover">
+<title>FOFO COZY PLACE - LeDuke</title>
+<meta name="description" content="A funky disco set by LeDuke.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="FOFO COZY PLACE">
+<meta property="og:description" content="A funky disco set by LeDuke.">
+<meta property="og:url" content="https://leduke13.github.io/fofo-cozy-place/">
+<meta property="og:image" content="https://leduke13.github.io/fofo-cozy-place/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ff6a2b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fofo">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Outfit:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#4a1238;--ink:#fff1dc;--hot:#ff6a2b;--dk:#2b0a20;--pink:#ff9ec4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--hot);color:var(--dk);padding:max(20px,env(safe-area-inset-top)) max(5vw,16px) 28px}
+.in{max-width:1100px;margin:auto}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;padding-block:clamp(0px,3vw,36px)}
+h1{font:400 clamp(32px,6vw,60px)/1.05 Shrikhand,Georgia,serif;margin:0 0 6px}
+p{margin:0}
+#now{font-weight:600;font-size:18px;min-height:27px;margin-top:10px}
+#disc{position:relative;display:block;width:min(100%,480px);margin:auto;border:0;padding:0;background:none;cursor:pointer}
+#disc img{display:block;width:100%;height:auto;border-radius:10px}
+#disc svg{position:absolute;left:40%;top:57%;width:20%;clip-path:inset(0 0 16.5% 0)}
+#spin{transform-origin:50px 50px;animation:s 1.8s linear infinite paused}
+.on #spin{animation-play-state:running}
+@keyframes s{to{transform:rotate(360deg)}}
+button{font:inherit;color:inherit;touch-action:manipulation}
+#ref{float:right;min-height:44px;padding:0 16px;border:2px solid var(--dk);border-radius:22px;background:none;cursor:pointer;font-weight:600;margin-inline-start:12px}
+#ref:disabled{opacity:.6}
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;max-width:440px;margin-top:8px}
+.bar button{width:52px;height:52px;border:0;border-radius:50%;background:none;cursor:pointer;font-weight:600;display:grid;place-items:center}
+.bar svg{width:28px;height:28px;fill:currentColor}
+.bar #go{width:76px;height:76px;background:var(--dk);color:var(--ink)}
+#go svg{width:34px;height:34px}
+#go .b,.on #go .a{display:none}.on #go .b{display:block}
+input{display:block;width:100%;height:44px;accent-color:var(--dk);margin:8px 0 0;cursor:pointer}
+.t{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;font-weight:600}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+header :focus-visible{outline-color:var(--dk)}
+main{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+h2{font:400 30px/1.1 Shrikhand,Georgia,serif;margin:0 0 14px;color:var(--pink)}
+ol{list-style:none;margin:0;padding:0;columns:2 340px;column-gap:40px}
+li{break-inside:avoid}
+li button{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;width:100%;min-height:48px;align-items:center;text-align:start;background:none;border:0;border-bottom:1px solid #7c2f61;padding:8px 6px;cursor:pointer}
+li span{font-variant-numeric:tabular-nums;color:var(--pink)}
+li .now{background:var(--pink);color:var(--dk);font-weight:600}
+li .now span{color:inherit}
+footer{padding:0 max(5vw,16px) calc(32px + env(safe-area-inset-bottom));font-size:14px}
+@media(hover:hover){li button:not(.now):hover{background:#5f1b49}}
+@media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr);gap:16px}#disc{order:-1;width:min(100%,42vh,360px)}.bar{margin-inline:auto}}
+@media(prefers-reduced-motion:reduce){#spin{animation:none}}
+</style>
+</head>
+<body>
+<header><div class="in hero" id="hero">
+<div>
+<h1>FOFO COZY PLACE</h1>
+<p><button id="ref">Refresh</button>LeDuke. A funky disco set.</p>
+<p id="now"></p>
+<input type="range" id="seek" min="0" max="3471" value="0" step="1" aria-label="Position in the set">
+<div class="t"><span id="cur">0:00</span><span id="dur"></span></div>
+<div class="bar">
+<button id="prev" aria-label="Previous track"><svg viewBox="0 0 24 24"><path d="M5 4h3v16H5zM20 4v16L9 12z"/></svg></button>
+<button id="back" aria-label="Back 30 seconds">-30</button>
+<button id="go" aria-label="Play"><svg class="a" viewBox="0 0 24 24"><path d="M7 3v18l14-9z"/></svg><svg class="b" viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button>
+<button id="fwd" aria-label="Forward 30 seconds">+30</button>
+<button id="next" aria-label="Next track"><svg viewBox="0 0 24 24"><path d="M16 4h3v16h-3zM4 4v16l11-8z"/></svg></button>
+</div>
+<p id="msg" role="status"></p>
+</div>
+<button id="disc" aria-label="Play or pause"><img src="cover.jpg" width="1200" height="1200" alt="Cover art: a pink armchair holding a record, under a 70s rainbow and disco balls"><svg viewBox="0 0 100 100" aria-hidden="true"><g id="spin"><circle cx="50" cy="50" r="49.5" fill="#2b0a20"/><g fill="none" stroke="#7c2f61" stroke-width=".8"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="39"/><circle cx="50" cy="50" r="34"/><circle cx="50" cy="50" r="29"/></g><path d="M50 50 16 14A49 49 0 0 1 34 4ZM50 50 84 86A49 49 0 0 1 66 96Z" fill="#fff1dc" opacity=".22"/><circle cx="50" cy="50" r="20" fill="#ffc233"/><path d="M50 30a20 20 0 0 1 0 40z" fill="#ff6a2b"/><circle cx="50" cy="50" r="2.6" fill="#fff1dc"/></g></svg></button>
+</div></header>
+<main><div class="in"><h2>Tracklist</h2><ol id="list"></ol></div></main>
+<footer><div class="in">On iPhone, tap Share, then Add to Home Screen, to open this like an app.</div></footer>
+<audio id="au" src="fofo.mp3" preload="metadata" playsinline></audio>
+<script>
+{
+// One file and one audio element: an iPhone web app can't reliably start a second file while locked.
+const tracks=[
+[0,"Nathanaël","The South In Space"],[76,"Sweely","Private Navigation"],[323,"Sweely","Hotel Corsica"],
+[521,"Sweely","Back n Up"],[683,"Sweely","He's Mine"],[919,"Sweely","Feel Like A Star"],[1114,"Coffee Cafe","Affogato"],
+[1254,"Sweely","Hash'n Funk'n"],[1408,"Pily","Forever No More"],[1708,"Wooka","I Hope You Breathe"],
+[1909,"Tibahuult","The Mystery Girl"],[2099,"Driss Bennis pres. OCB","Algorhythmic Control"],
+[2263,"Local Dj","Always Sleepy"],[2394,"Aladdin!","The Ali-ens"],[2515,"HearThuG","I Want To Make You Dance"],
+[2735,"Joren Edwards","Searching For You"],[2909,"East Coast Boogiemen","Picture Of You (LawnChair Generals Remix)"],[3204,"N.W.N.","Sunshine"]];
+const total=3471.6;
+const $=i=>document.getElementById(i),au=$('au'),ms=navigator.mediaSession;
+let playing=false,drag=false,want=0,saved=0,at=-1;
+const fmt=s=>{s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const pos=()=>want??au.currentTime;
+const idx=t=>{let n=0;tracks.forEach((x,k)=>{if(t>=x[0])n=k});return n};
+const btns=tracks.map(([t,who,name])=>{const li=document.createElement('li'),b=document.createElement('button'),s=document.createElement('span'),d=document.createElement('div');
+s.textContent=fmt(t);d.textContent=who+' - '+name;b.append(s,d);b.onclick=()=>{seek(t);play()};li.append(b);$('list').append(li);return b});
+function show(){const t=pos();if(!drag){$('seek').value=t;$('cur').textContent=fmt(t)}
+const n=idx(t);if(n===at)return;at=n;const [,who,name]=tracks[n];$('now').textContent=who+' - '+name;
+btns.forEach((b,k)=>{b.classList.toggle('now',k===n);k===n?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')});
+if(ms)try{ms.metadata=new MediaMetadata({title:who+' - '+name,artist:'LeDuke',album:'FOFO COZY PLACE',artwork:[{src:new URL('icon-512.png',location.href).href,sizes:'512x512',type:'image/png'},{src:new URL('cover.jpg',location.href).href,sizes:'1200x1200',type:'image/jpeg'}]})}catch{}}
+function state(){$('hero').classList.toggle('on',playing);$('go').setAttribute('aria-label',playing?'Pause':'Play');if(ms)ms.playbackState=playing?'playing':'paused'}
+function place(){try{ms?.setPositionState?.({duration:total,position:Math.min(total,pos()),playbackRate:1})}catch{}}
+function keep(){try{localStorage.setItem('fofo-pos',String(Math.floor(pos())))}catch{}}
+function play(){$('msg').textContent='';au.play().catch(e=>{if(e.name==='AbortError')return;playing=false;state();$('msg').textContent='The audio did not start. Press Play again.'})}
+function pause(){au.pause()}
+function seek(t){t=Math.max(0,Math.min(total-1,t));if(au.readyState){want=null;au.currentTime=t}else want=t;show();place();keep()}
+function hop(d){const n=idx(pos());seek(tracks[Math.max(0,Math.min(tracks.length-1,n+d))][0])}
+au.onloadedmetadata=()=>{if(want)au.currentTime=want;want=null;show();place()};
+au.ontimeupdate=()=>{show();if(Math.abs(pos()-saved)>5){saved=pos();keep()}};
+au.onplay=()=>{playing=true;state();place()};
+au.onpause=()=>{playing=false;state();keep()};
+au.onended=()=>{playing=false;state();seek(0)};
+au.onerror=()=>{playing=false;state();$('msg').textContent='The audio could not load. Check your connection and reload.'};
+if(ms)for(const [k,f] of Object.entries({play,pause,seekto:d=>seek(d.seekTime),previoustrack:()=>hop(-1),nexttrack:()=>hop(1)}))try{ms.setActionHandler(k,f)}catch{}
+addEventListener('pagehide',keep);
+// Loads the page again; the place in the set is saved first and restored on load.
+$('ref').onclick=e=>{keep();e.target.disabled=true;e.target.textContent='Refreshing';location.reload()};
+$('go').onclick=$('disc').onclick=()=>au.paused?play():pause();
+$('back').onclick=()=>seek(pos()-30);$('fwd').onclick=()=>seek(pos()+30);
+$('prev').onclick=()=>hop(-1);$('next').onclick=()=>hop(1);
+$('seek').max=Math.floor(total);$('dur').textContent=fmt(total);
+$('seek').oninput=e=>{drag=true;$('cur').textContent=fmt(+e.target.value)};
+$('seek').onchange=e=>{drag=false;seek(+e.target.value)};
+try{const s=+localStorage.getItem('fofo-pos')||0;if(s<total-15)want=s}catch{}
+{const m=location.hash.match(/^#t=(\d+)$/);if(m){if(+m[1]<total-15)want=+m[1];history.replaceState(null,'',location.pathname)}}
+if(au.readyState){au.currentTime=want;want=null}
+show();
+}
+</script>
+</body>
+</html>
