@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,viewport-fit=cover">
 <title>FOFO COZY PLACE - LeDuke</title>
-<meta name="description" content="A funky disco set by LeDuke.">
+<meta name="description" content="Funk On, Freak Out. A funky disco set by LeDuke.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="FOFO COZY PLACE">
-<meta property="og:description" content="A funky disco set by LeDuke.">
+<meta property="og:description" content="Funk On, Freak Out. A funky disco set by LeDuke.">
 <meta property="og:url" content="https://leduke13.github.io/fofo-cozy-place/">
 <meta property="og:image" content="https://leduke13.github.io/fofo-cozy-place/cover.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -28,6 +28,8 @@ header{background:var(--hot);color:var(--dk);padding:max(20px,env(safe-area-inse
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;padding-block:clamp(0px,3vw,36px)}
 h1{font:400 clamp(32px,6vw,60px)/1.05 Shrikhand,Georgia,serif;margin:0 0 6px}
 p{margin:0}
+#tag{width:fit-content;margin:4px 0 12px;padding:4px 18px 6px;border-radius:22px;background:var(--dk);color:var(--ink);font-size:20px;font-weight:600;line-height:1.4}
+#tag b{font:400 27px/1 Shrikhand,Georgia,serif;color:var(--pink)}
 #now{font-weight:600;font-size:18px;min-height:27px;margin-top:10px}
 #disc{position:relative;display:block;width:min(100%,480px);margin:auto;border:0;padding:0;background:none;cursor:pointer}
 #disc img{display:block;width:100%;height:auto;border-radius:10px}
@@ -66,6 +68,7 @@ footer{padding:0 max(5vw,16px) calc(32px + env(safe-area-inset-bottom));font-siz
 <header><div class="in hero" id="hero">
 <div>
 <h1>FOFO COZY PLACE</h1>
+<p id="tag"><b>F</b>unk <b>O</b>n, <b>F</b>reak <b>O</b>ut</p>
 <p><button id="ref">Refresh</button>LeDuke. A funky disco set.</p>
 <p id="now"></p>
 <input type="range" id="seek" min="0" max="3471" value="0" step="1" aria-label="Position in the set">
