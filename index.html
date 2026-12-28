@@ -144,14 +144,14 @@ if(ms)for(const [k,f] of Object.entries({play,pause,seekto:d=>seek(d.seekTime),p
 addEventListener('pagehide',keep);
 // The game lies over the player. Leaving it carries the set on from where the game was.
 const shell=[document.querySelector('header'),document.querySelector('main'),document.querySelector('footer')];
-let game=null,spot=null;
+let game=null,spot=null,over=false;
 function cover(on){document.documentElement.classList.toggle('busy',on);for(const e of shell)e.inert=on}
 function ask(on){$('ask').hidden=!on;cover(on);if(!on)try{sessionStorage.setItem('fofo-asked','1')}catch{}}
 function rest(){want=pos();au.removeAttribute('src');au.load()}
 function wake(){au.src='fofo.mp3'}
-function enter(){pause();rest();ask(false);cover(true);spot=null;$('out').textContent='Skip the game';game=document.createElement('iframe');game.title='The game';game.allow='autoplay';game.src='game/index.html';$('stage').append(game);$('stage').hidden=false;game.focus()}
-function leave(){if(!game)return;game.remove();game=null;$('stage').hidden=true;cover(false);scrollTo(0,0);wake();if(spot!==null)seek(spot)}
-addEventListener('message',e=>{const d=e.data;if(!game||e.source!==game.contentWindow||!d)return;if(d.fofo==='at'&&Number.isFinite(d.t))spot=d.t;if(d.fofo==='end')$('out').textContent='Listen to the set'});
+function enter(){pause();rest();ask(false);cover(true);spot=null;over=false;$('out').textContent='Skip the game';game=document.createElement('iframe');game.title='The game';game.allow='autoplay';game.src='game/index.html';$('stage').append(game);$('stage').hidden=false;game.focus()}
+function leave(){if(!game)return;game.remove();game=null;$('stage').hidden=true;cover(false);scrollTo(0,0);wake();if(spot!==null)seek(over&&spot>total-90?0:spot)}
+addEventListener('message',e=>{const d=e.data;if(!game||e.source!==game.contentWindow||!d)return;if(d.fofo==='at'&&Number.isFinite(d.t))spot=d.t;if(d.fofo==='end'){over=true;$('out').textContent='Listen to the set'}});
 $('yes').onclick=$('game').onclick=enter;
 $('no').onclick=()=>{ask(false);play()};
 $('out').onclick=play;
