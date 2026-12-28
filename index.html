@@ -59,12 +59,29 @@ li span{font-variant-numeric:tabular-nums;color:var(--pink)}
 li .now{background:var(--pink);color:var(--dk);font-weight:600}
 li .now span{color:inherit}
 footer{padding:0 max(5vw,16px) calc(32px + env(safe-area-inset-bottom));font-size:14px}
+#ask,#stage{position:fixed;inset:0;z-index:5;background:var(--bg)}
+#ask[hidden],#stage[hidden]{display:none}
+#ask{display:grid;justify-items:center;align-content:safe center;gap:12px;overflow:auto;text-align:center;padding:max(20px,env(safe-area-inset-top)) max(5vw,20px) calc(20px + env(safe-area-inset-bottom))}
+#ask img{width:min(64vw,36vh,320px);height:auto;border-radius:10px}
+#ask h2{font-size:clamp(32px,9vw,46px);margin:4px 0 0;color:var(--ink)}
+#ask p{max-width:36ch}
+.big{display:grid;place-items:center;width:min(100%,340px);min-height:56px;padding:0 20px;border:0;border-radius:28px;background:var(--hot);color:var(--dk);font-weight:600;font-size:19px;text-decoration:none;cursor:pointer}
+.big.q{background:var(--ink)}
+#stage{display:grid;grid-template-rows:auto minmax(0,1fr);height:100dvh;background:var(--dk)}
+#stage div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(6px + env(safe-area-inset-top)) 14px 6px}
+#stage b{font:400 19px/1.1 Shrikhand,Georgia,serif;color:var(--pink)}
+#out{min-height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--ink);color:var(--dk);font-weight:600;cursor:pointer}
+#stage iframe{width:100%;height:100%;border:0;display:block}
+#game{min-height:48px;padding:0 22px;margin-top:14px;border:0;border-radius:24px;background:var(--dk);color:var(--ink);font-weight:600;cursor:pointer}
+.busy{overflow:hidden}
 @media(hover:hover){li button:not(.now):hover{background:#5f1b49}}
 @media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr);gap:16px}#disc{order:-1;width:min(100%,42vh,360px)}.bar{margin-inline:auto}}
 @media(prefers-reduced-motion:reduce){#spin{animation:none}}
 </style>
 </head>
 <body>
+<div id="ask" role="dialog" aria-modal="true" aria-labelledby="qt" hidden><img src="cover.jpg" width="1200" height="1200" alt=""><h2 id="qt">Who is Fofo?</h2><p>Play the game on the beat of the set, or just listen. You can skip the game at any time.</p><button class="big" id="yes">Play the game</button><button class="big q" id="no">Skip, just listen</button></div>
+<div id="stage" hidden><div><b>Who is Fofo?</b><button id="out">Skip the game</button></div></div>
 <header><div class="in hero" id="hero">
 <div>
 <h1>FOFO COZY PLACE</h1>
@@ -81,6 +98,7 @@ footer{padding:0 max(5vw,16px) calc(32px + env(safe-area-inset-bottom));font-siz
 <button id="next" aria-label="Next track"><svg viewBox="0 0 24 24"><path d="M16 4h3v16h-3zM4 4v16l11-8z"/></svg></button>
 </div>
 <p id="msg" role="status"></p>
+<button id="game">Play the game</button>
 </div>
 <button id="disc" aria-label="Play or pause"><img src="cover.jpg" width="1200" height="1200" alt="Cover art: a pink armchair holding a record, under a 70s rainbow and disco balls"><svg viewBox="0 0 100 100" aria-hidden="true"><g id="spin"><circle cx="50" cy="50" r="49.5" fill="#2b0a20"/><g fill="none" stroke="#7c2f61" stroke-width=".8"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="39"/><circle cx="50" cy="50" r="34"/><circle cx="50" cy="50" r="29"/></g><path d="M50 50 16 14A49 49 0 0 1 34 4ZM50 50 84 86A49 49 0 0 1 66 96Z" fill="#fff1dc" opacity=".22"/><circle cx="50" cy="50" r="20" fill="#ffc233"/><path d="M50 30a20 20 0 0 1 0 40z" fill="#ff6a2b"/><circle cx="50" cy="50" r="2.6" fill="#fff1dc"/></g></svg></button>
 </div></header>
@@ -112,7 +130,7 @@ if(ms)try{ms.metadata=new MediaMetadata({title:who+' - '+name,artist:'LeDuke',al
 function state(){$('hero').classList.toggle('on',playing);$('go').setAttribute('aria-label',playing?'Pause':'Play');if(ms)ms.playbackState=playing?'playing':'paused'}
 function place(){try{ms?.setPositionState?.({duration:total,position:Math.min(total,pos()),playbackRate:1})}catch{}}
 function keep(){try{localStorage.setItem('fofo-pos',String(Math.floor(pos())))}catch{}}
-function play(){$('msg').textContent='';au.play().catch(e=>{if(e.name==='AbortError')return;playing=false;state();$('msg').textContent='The audio did not start. Press Play again.'})}
+function play(){leave();$('msg').textContent='';au.play().catch(e=>{if(e.name==='AbortError')return;playing=false;state();$('msg').textContent='The audio did not start. Press Play again.'})}
 function pause(){au.pause()}
 function seek(t){t=Math.max(0,Math.min(total-1,t));if(au.readyState){want=null;au.currentTime=t}else want=t;show();place();keep()}
 function hop(d){const n=idx(pos());seek(tracks[Math.max(0,Math.min(tracks.length-1,n+d))][0])}
@@ -124,6 +142,17 @@ au.onended=()=>{playing=false;state();seek(0)};
 au.onerror=()=>{playing=false;state();$('msg').textContent='The audio could not load. Check your connection and reload.'};
 if(ms)for(const [k,f] of Object.entries({play,pause,seekto:d=>seek(d.seekTime),previoustrack:()=>hop(-1),nexttrack:()=>hop(1)}))try{ms.setActionHandler(k,f)}catch{}
 addEventListener('pagehide',keep);
+// The game lies over the player. Leaving it carries the set on from where the game was.
+const shell=[document.querySelector('header'),document.querySelector('main'),document.querySelector('footer')];
+let game=null,spot=null;
+function cover(on){document.documentElement.classList.toggle('busy',on);for(const e of shell)e.inert=on}
+function ask(on){$('ask').hidden=!on;cover(on);if(!on)try{sessionStorage.setItem('fofo-asked','1')}catch{}}
+function enter(){pause();ask(false);cover(true);spot=null;$('out').textContent='Skip the game';game=document.createElement('iframe');game.title='The game';game.allow='autoplay';game.src='game/index.html';$('stage').append(game);$('stage').hidden=false;game.focus()}
+function leave(){if(!game)return;game.remove();game=null;$('stage').hidden=true;cover(false);scrollTo(0,0);if(spot!==null)seek(spot)}
+addEventListener('message',e=>{const d=e.data;if(!game||e.source!==game.contentWindow||!d)return;if(d.fofo==='at'&&Number.isFinite(d.t))spot=d.t;if(d.fofo==='end')$('out').textContent='Listen to the set'});
+$('yes').onclick=$('game').onclick=enter;
+$('no').onclick=()=>{ask(false);play()};
+$('out').onclick=play;
 // Loads the page again; the place in the set is saved first and restored on load.
 $('ref').onclick=e=>{keep();e.target.disabled=true;e.target.textContent='Refreshing';location.reload()};
 $('go').onclick=$('disc').onclick=()=>au.paused?play():pause();
@@ -133,9 +162,11 @@ $('seek').max=Math.floor(total);$('dur').textContent=fmt(total);
 $('seek').oninput=e=>{drag=true;$('cur').textContent=fmt(+e.target.value)};
 $('seek').onchange=e=>{drag=false;seek(+e.target.value)};
 try{const s=+localStorage.getItem('fofo-pos')||0;if(s<total-15)want=s}catch{}
-{const m=location.hash.match(/^#t=(\d+)$/);if(m){if(+m[1]<total-15)want=+m[1];history.replaceState(null,'',location.pathname)}}
+let asked=false;try{asked=!!sessionStorage.getItem('fofo-asked')}catch{}
+{const m=location.hash.match(/^#t=(\d+)$/);if(m){asked=true;if(+m[1]<total-15)want=+m[1];history.replaceState(null,'',location.pathname)}}
 if(au.readyState){au.currentTime=want;want=null}
 show();
+if(!asked)ask(true);
 }
 </script>
 </body>
