@@ -147,8 +147,10 @@ const shell=[document.querySelector('header'),document.querySelector('main'),doc
 let game=null,spot=null;
 function cover(on){document.documentElement.classList.toggle('busy',on);for(const e of shell)e.inert=on}
 function ask(on){$('ask').hidden=!on;cover(on);if(!on)try{sessionStorage.setItem('fofo-asked','1')}catch{}}
-function enter(){pause();ask(false);cover(true);spot=null;$('out').textContent='Skip the game';game=document.createElement('iframe');game.title='The game';game.allow='autoplay';game.src='game/index.html';$('stage').append(game);$('stage').hidden=false;game.focus()}
-function leave(){if(!game)return;game.remove();game=null;$('stage').hidden=true;cover(false);scrollTo(0,0);if(spot!==null)seek(spot)}
+function rest(){want=pos();au.removeAttribute('src');au.load()}
+function wake(){au.src='fofo.mp3'}
+function enter(){pause();rest();ask(false);cover(true);spot=null;$('out').textContent='Skip the game';game=document.createElement('iframe');game.title='The game';game.allow='autoplay';game.src='game/index.html';$('stage').append(game);$('stage').hidden=false;game.focus()}
+function leave(){if(!game)return;game.remove();game=null;$('stage').hidden=true;cover(false);scrollTo(0,0);wake();if(spot!==null)seek(spot)}
 addEventListener('message',e=>{const d=e.data;if(!game||e.source!==game.contentWindow||!d)return;if(d.fofo==='at'&&Number.isFinite(d.t))spot=d.t;if(d.fofo==='end')$('out').textContent='Listen to the set'});
 $('yes').onclick=$('game').onclick=enter;
 $('no').onclick=()=>{ask(false);play()};
