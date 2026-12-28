@@ -149,8 +149,8 @@ function cover(on){document.documentElement.classList.toggle('busy',on);for(cons
 function ask(on){$('ask').hidden=!on;cover(on);if(!on)try{sessionStorage.setItem('fofo-asked','1')}catch{}}
 function rest(){want=pos();au.removeAttribute('src');au.load()}
 function wake(){au.src='fofo.mp3'}
-function enter(){pause();rest();ask(false);cover(true);spot=null;over=false;$('out').textContent='Skip the game';game=document.createElement('iframe');game.title='The game';game.allow='autoplay';game.src='game/index.html';$('stage').append(game);$('stage').hidden=false;game.focus()}
-function leave(){if(!game)return;game.remove();game=null;$('stage').hidden=true;cover(false);scrollTo(0,0);wake();if(spot!==null)seek(over&&spot>total-90?0:spot)}
+function enter(){try{sessionStorage.setItem('fofo-in','1')}catch{}pause();rest();ask(false);cover(true);spot=null;over=false;$('out').textContent='Skip the game';game=document.createElement('iframe');game.title='The game';game.allow='autoplay';game.src='game/index.html';$('stage').append(game);$('stage').hidden=false;game.focus()}
+function leave(){if(!game)return;try{sessionStorage.removeItem('fofo-in')}catch{}game.remove();game=null;$('stage').hidden=true;cover(false);scrollTo(0,0);wake();if(spot!==null)seek(over&&spot>total-90?0:spot)}
 addEventListener('message',e=>{const d=e.data;if(!game||e.source!==game.contentWindow||!d)return;if(d.fofo==='at'&&Number.isFinite(d.t))spot=d.t;if(d.fofo==='end'){over=true;$('out').textContent='Listen to the set'}});
 $('yes').onclick=$('game').onclick=enter;
 $('no').onclick=()=>{ask(false);play()};
@@ -164,7 +164,7 @@ $('seek').max=Math.floor(total);$('dur').textContent=fmt(total);
 $('seek').oninput=e=>{drag=true;$('cur').textContent=fmt(+e.target.value)};
 $('seek').onchange=e=>{drag=false;seek(+e.target.value)};
 try{const s=+localStorage.getItem('fofo-pos')||0;if(s<total-15)want=s}catch{}
-let asked=false;try{asked=!!sessionStorage.getItem('fofo-asked')}catch{}
+let asked=false;try{asked=!!sessionStorage.getItem('fofo-asked')&&!sessionStorage.getItem('fofo-in')}catch{}
 {const m=location.hash.match(/^#t=(\d+)$/);if(m){asked=true;if(+m[1]<total-15)want=+m[1];history.replaceState(null,'',location.pathname)}}
 if(au.readyState){au.currentTime=want;want=null}
 show();
